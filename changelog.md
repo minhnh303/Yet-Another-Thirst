@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.6.1] - 2026-12-15
+
+### Fixed
+- Fixed `StackOverflowError` crash when opening chests with injected loot tables (Simple Dungeon, Shipwreck Supply, Abandoned Mineshaft, Bastion, and Nether Bridge) on **Forge** and **NeoForge** caused by recursive Global Loot Modifier invocation.
+
 ## [1.6.0] - 2026-11-23
 
 Initial release for **Minecraft 26.2** (Java 25) across **Forge**, **NeoForge**, and **Fabric**.

@@ -41,7 +41,8 @@ public final class NeoForgeLootModifier extends LootModifier {
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
         LootTable table = context.getLevel().getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, lootTable));
-        table.getRandomItems(context, generatedLoot::add);
+        // Use getRandomItemsRaw to avoid re-invoking global loot modifiers with the same queriedLootTableId (StackOverflowError).
+        table.getRandomItemsRaw(context, LootTable.createStackSplitter(context.getLevel(), generatedLoot::add));
         return generatedLoot;
     }
 
