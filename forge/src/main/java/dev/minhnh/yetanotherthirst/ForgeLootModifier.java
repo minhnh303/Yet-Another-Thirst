@@ -42,7 +42,8 @@ public final class ForgeLootModifier extends LootModifier {
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
         LootTable table = context.getLevel().getServer().getLootData().getLootTable(lootTable);
-        table.getRandomItems(context, generatedLoot::add);
+        // Use getRandomItemsRaw to avoid re-invoking global loot modifiers with the same LootContext (causes StackOverflowError).
+        table.getRandomItemsRaw(context, LootTable.createStackSplitter(context.getLevel(), generatedLoot::add));
         return generatedLoot;
     }
 

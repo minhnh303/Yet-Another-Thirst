@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.1] - 2026-12-15
+
+### Fixed
+- **Chest Loot StackOverflow Crash (Forge & NeoForge)**: Use `LootTable.getRandomItemsRaw` with `LootTable.createStackSplitter` in `ForgeLootModifier` and `NeoForgeLootModifier` instead of `LootTable.getRandomItems`, preventing infinite global loot modifier recursion when opening dungeon, shipwreck, mineshaft, bastion, and nether bridge chests.
+
+---
+
 ## [1.6.0] - 2026-11-19
 
 ### Added
