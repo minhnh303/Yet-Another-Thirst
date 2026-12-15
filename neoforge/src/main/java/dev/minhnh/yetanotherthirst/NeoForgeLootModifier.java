@@ -18,7 +18,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import javax.annotation.Nonnull;
-import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
@@ -41,8 +40,6 @@ public final class NeoForgeLootModifier extends LootModifier {
 
     private final ResourceLocation lootTable;
 
-    private static final ThreadLocal<Boolean> IS_APPLYING = ThreadLocal.withInitial(() -> false);
-
     private NeoForgeLootModifier(LootItemCondition[] conditions, ResourceLocation lootTable) {
         super(conditions);
         this.lootTable = lootTable;
@@ -50,24 +47,15 @@ public final class NeoForgeLootModifier extends LootModifier {
 
     @Nonnull
     @Override
+    @SuppressWarnings("deprecation")
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        if (IS_APPLYING.get()) {
-            return generatedLoot;
-        }
-        IS_APPLYING.set(true);
-        try {
-            LootTable table = context.getResolver()
-                    .get(Registries.LOOT_TABLE, ResourceKey.create(Registries.LOOT_TABLE, lootTable))
-                    .map(holder -> holder.value())
-                    .orElse(LootTable.EMPTY);
-            Objects.requireNonNull(generatedLoot);
-            LootContext subContext = new LootContext.Builder(context)
-                    .withQueriedLootTableId(lootTable)
-                    .create(null);
-            table.getRandomItems(subContext, generatedLoot::add);
-        } finally {
-            IS_APPLYING.set(false);
-        }
+        ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, lootTable);
+        LootTable table = context.getLevel().getServer()
+                .reloadableRegistries()
+                .getLootTable(key);
+        // Roll the subtable raw so Global Loot Modifiers are not re-entered (avoids cross-mod
+        // StackOverflowError recursion and double-modifying injected loot).
+        table.getRandomItemsRaw(context, LootTable.createStackSplitter(context.getLevel(), generatedLoot::add));
         return generatedLoot;
     }
 

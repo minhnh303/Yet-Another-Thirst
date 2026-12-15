@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.1] - 2026-12-15
+
+### Fixed
+- **Chest Loot Modifier Recursion**: Rolled injected chest loot subtables (`simple_dungeon`, `shipwreck_supply`, `abandoned_mineshaft`, `bastion_other`, `nether_bridge`) via `LootTable.getRandomItemsRaw` with `LootTable.createStackSplitter` on Forge and NeoForge, preventing `StackOverflowError` crashes and double loot modification when opening chests alongside other Global Loot Modifiers.
+
+---
+
 ## [1.6.0] - 2026-11-19
 
 ### Added

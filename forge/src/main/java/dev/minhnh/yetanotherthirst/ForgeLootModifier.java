@@ -40,8 +40,6 @@ public final class ForgeLootModifier extends LootModifier {
 
     private final ResourceLocation lootTable;
 
-    private static final ThreadLocal<Boolean> IS_APPLYING = ThreadLocal.withInitial(() -> false);
-
     private ForgeLootModifier(LootItemCondition[] conditions, ResourceLocation lootTable) {
         super(conditions);
         this.lootTable = lootTable;
@@ -49,25 +47,17 @@ public final class ForgeLootModifier extends LootModifier {
 
     @Nonnull
     @Override
+    @SuppressWarnings("deprecation")
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        if (IS_APPLYING.get()) {
-            return generatedLoot;
-        }
-        IS_APPLYING.set(true);
-        try {
-            // In 1.21, loot tables live in ReloadableServerRegistries, not in the frozen RegistryAccess
-            // that LootContext.getResolver() exposes — looking them up there always returns empty.
-            ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, lootTable);
-            LootTable table = context.getLevel().getServer()
-                    .reloadableRegistries()
-                    .getLootTable(key);
-            LootContext subContext = new LootContext.Builder(context)
-                    .withQueriedLootTableId(lootTable)
-                    .create(null);
-            table.getRandomItems(subContext, generatedLoot::add);
-        } finally {
-            IS_APPLYING.set(false);
-        }
+        // In 1.21, loot tables live in ReloadableServerRegistries, not in the frozen RegistryAccess
+        // that LootContext.getResolver() exposes — looking them up there always returns empty.
+        ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, lootTable);
+        LootTable table = context.getLevel().getServer()
+                .reloadableRegistries()
+                .getLootTable(key);
+        // Roll the subtable raw so Global Loot Modifiers are not re-entered (avoids cross-mod
+        // StackOverflowError recursion and double-modifying injected loot).
+        table.getRandomItemsRaw(context, LootTable.createStackSplitter(context.getLevel(), generatedLoot::add));
         return generatedLoot;
     }
 
