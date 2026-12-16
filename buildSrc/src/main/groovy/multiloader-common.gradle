@@ -304,29 +304,28 @@ if (project.name == 'common') {
 // ── Clean Old Jars & Copy Built Jar to Game Mods Directory ─────────────────
 if (project.name in ['forge', 'neoforge', 'fabric']) {
     def resolveModsDir = {
+        def mcVersion = project.findProperty('minecraft_version')?.toString()?.trim()
         def loaderKey = "${project.name}ModsDir"
-        def propValue = project.findProperty(loaderKey)?.toString()?.trim()
-        if (propValue) {
-            return propValue
-        }
-        def genericProp = project.findProperty('modsDir')?.toString()?.trim()
-        if (genericProp) {
-            return genericProp
-        }
-        def localPropsFile = rootProject.file('local.properties')
-        if (localPropsFile.exists()) {
-            def props = new Properties()
-            localPropsFile.withInputStream { props.load(it) }
-            def localLoaderVal = props.getProperty(loaderKey)?.trim()
-            if (localLoaderVal) {
-                return localLoaderVal
-            }
-            def localGenericVal = props.getProperty('modsDir')?.trim()
-            if (localGenericVal) {
-                return localGenericVal
+        def versionedLoaderKey = mcVersion ? "${mcVersion}.${loaderKey}" : null
+        def versionedGenericKey = mcVersion ? "${mcVersion}.modsDir" : null
+
+        def raw = [versionedLoaderKey, loaderKey, versionedGenericKey, 'modsDir']
+                .findResult { key -> key ? project.findProperty(key)?.toString()?.trim() ?: null : null }
+
+        if (!raw) {
+            def localPropsFile = rootProject.file('local.properties')
+            if (localPropsFile.exists()) {
+                def props = new Properties()
+                localPropsFile.withInputStream { props.load(it) }
+                raw = [versionedLoaderKey, versionedGenericKey, loaderKey, 'modsDir']
+                        .findResult { key -> key ? props.getProperty(key)?.trim() ?: null : null }
             }
         }
-        return null
+
+        if (raw && mcVersion) {
+            raw = raw.replace('${minecraft_version}', mcVersion)
+        }
+        return raw
     }
 
     def cleanOldJars = tasks.register('cleanOldJars') {
