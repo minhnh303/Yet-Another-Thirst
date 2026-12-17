@@ -7,6 +7,7 @@ import dev.minhnh.yetanotherthirst.core.thirst.ThirstData;
 import dev.minhnh.yetanotherthirst.core.thirst.ThirstState;
 import dev.minhnh.yetanotherthirst.core.thirst.ThirstStorage;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestData;
@@ -16,6 +17,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
@@ -145,6 +147,12 @@ public class ThirstGameTests extends TestFunctionLoader {
         int purity = WaterPurity.getBlockPurity(helper.getLevel(), helper.absolutePos(pos));
         if (purity != 3) {
             helper.fail("Expected cauldron purity 3, got " + purity);
+        }
+
+        // Unregistered optional filter items must never leak Items.AIR into cauldron water interactions
+        if (CauldronInteractions.WATER instanceof dev.minhnh.yetanotherthirst.mixin.CauldronInteractionDispatcherAccessor accessor
+                && accessor.yet_another_thirst$getItems().containsKey(Items.AIR)) {
+            helper.fail("CauldronInteractions.WATER must not contain Items.AIR");
         }
 
         helper.succeed();

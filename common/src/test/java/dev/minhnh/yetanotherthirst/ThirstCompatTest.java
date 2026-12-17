@@ -46,8 +46,8 @@ class ThirstCompatTest {
     }
 
     @Test
-    @DisplayName("Vampire checks return false when optional mods are absent")
-    void testVampireFallbacks() {
+    @DisplayName("Vampire and Tough As Nails checks return false when optional mods are absent")
+    void testVampireAndExternalThirstFallbacks() {
         ThirstConfig.COMPAT_VAMPIRISM = false;
         assertFalse(VampirismCompat.isVampire(null));
         assertFalse(ThirstCompat.isVampire(null));
@@ -55,6 +55,13 @@ class ThirstCompatTest {
         ThirstConfig.COMPAT_SUPERNATURAL = false;
         assertFalse(SupernaturalCompat.isVampire(null));
         assertFalse(ThirstCompat.isSupernaturalVampire(null));
+
+        ThirstConfig.COMPAT_TOUGH_AS_NAILS = false;
+        assertFalse(ThirstCompat.usesExternalThirst(null));
+
+        assertFalse(ThirstCompat.suspendsThirst(null));
+        assertFalse(ThirstCompat.pausesDepletion(null));
+        assertFalse(ThirstCompat.hidesThirstHud(null));
     }
 }
 

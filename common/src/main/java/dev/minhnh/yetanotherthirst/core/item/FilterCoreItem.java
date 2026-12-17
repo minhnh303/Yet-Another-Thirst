@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -26,6 +27,7 @@ public class FilterCoreItem extends Item {
     }
 
     public static double getMaxLifespan(ItemStack stack) {
+        if (stack.isEmpty()) return 0;
         Item item = stack.getItem();
         if (item == ModItems.FABRIC_FILTER_CORE.get()) return ThirstConfig.FABRIC_FILTER_DURABILITY;
         if (item == ModItems.SAND_FILTER_CORE.get()) return ThirstConfig.SAND_FILTER_DURABILITY;
@@ -34,6 +36,7 @@ public class FilterCoreItem extends Item {
     }
 
     public static int getMaxPurity(ItemStack stack) {
+        if (stack.isEmpty()) return 0;
         Item item = stack.getItem();
         if (item == ModItems.FABRIC_FILTER_CORE.get()) return ThirstConfig.FABRIC_FILTER_MAX_PURITY;
         if (item == ModItems.SAND_FILTER_CORE.get()) return ThirstConfig.SAND_FILTER_MAX_PURITY;
@@ -48,6 +51,7 @@ public class FilterCoreItem extends Item {
     }
 
     public static MutableComponent getFilterMaterialName(Item item) {
+        if (item == null || item == Items.AIR) return Component.empty();
         if (item == ModItems.FABRIC_FILTER_CORE.get()) return Lang.FilterMaterial.fabric();
         if (item == ModItems.SAND_FILTER_CORE.get()) return Lang.FilterMaterial.sand();
         if (item == ModItems.CARBON_FILTER_CORE.get()) return Lang.FilterMaterial.carbon();
