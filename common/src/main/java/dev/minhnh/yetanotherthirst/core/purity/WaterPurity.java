@@ -180,21 +180,25 @@ public final class WaterPurity {
             return fillCauldron(blockState, level, pos, player, hand, itemStack, 1, getPurity(itemStack), new ItemStack(Items.BOWL));
         });
 
-        // ── Washing clogged fabric filter in water cauldron ──────────────────
-        CauldronInteraction.WATER.put(ModItems.CLOGGED_FABRIC_FILTER.get(), (blockState, level, pos, player, hand, itemStack) -> {
-            if (!level.isClientSide()) {
-                ItemStack result = new ItemStack(ModItems.FABRIC_FILTER_CORE.get());
-                player.setItemInHand(hand, ItemUtils.createFilledResult(itemStack, player, result));
-                player.awardStat(Stats.USE_CAULDRON);
-                player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
-                LayeredCauldronBlock.lowerFillLevel(blockState, level, pos);
-                level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.BLOCKS, 1.0F, 1.0F);
-                if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
-                    ModAdvancements.award(sp, ModAdvancements.WASH_FILTER);
+        // ── Washing clogged fabric filter in water cauldron (only when optional filter items are registered) ──
+        Item cloggedFabricFilter = ModItems.CLOGGED_FABRIC_FILTER.get();
+        Item fabricFilterCore = ModItems.FABRIC_FILTER_CORE.get();
+        if (cloggedFabricFilter != Items.AIR && fabricFilterCore != Items.AIR) {
+            CauldronInteraction.WATER.put(cloggedFabricFilter, (blockState, level, pos, player, hand, itemStack) -> {
+                if (!level.isClientSide()) {
+                    ItemStack result = new ItemStack(fabricFilterCore);
+                    player.setItemInHand(hand, ItemUtils.createFilledResult(itemStack, player, result));
+                    player.awardStat(Stats.USE_CAULDRON);
+                    player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
+                    LayeredCauldronBlock.lowerFillLevel(blockState, level, pos);
+                    level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                        ModAdvancements.award(sp, ModAdvancements.WASH_FILTER);
+                    }
                 }
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide);
-        });
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            });
+        }
     }
 
     public static InteractionResult fillCauldron(BlockState blockState, Level level, BlockPos pos, Player player, InteractionHand hand, ItemStack itemStack, int addLevels, int addedPurity, ItemStack emptyContainer) {

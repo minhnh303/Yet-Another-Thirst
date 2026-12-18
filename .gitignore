@@ -37,6 +37,8 @@ run/
 **/run/
 runs/
 **/runs/
+run-gametest/
+**/run-gametest/
 logs/
 **/logs/
 *.log

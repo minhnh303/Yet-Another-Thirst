@@ -94,4 +94,38 @@ class FilterCoreTest {
         tag.putDouble("Lifespan", 123.45);
         assertEquals(123.45, FilterCoreItem.readLifespan(fabricCore, maxL));
     }
+
+    @Test
+    @DisplayName("Unregistered optional filter items defaulting to AIR never match empty stacks")
+    void testUnregisteredOptionalItemsDoNotMatchAir() {
+        var prevFabric = ModItems.FABRIC_FILTER_CORE;
+        var prevSand = ModItems.SAND_FILTER_CORE;
+        var prevCarbon = ModItems.CARBON_FILTER_CORE;
+        var prevCloggedFabric = ModItems.CLOGGED_FABRIC_FILTER;
+        var prevCloggedSand = ModItems.CLOGGED_SAND_FILTER;
+        var prevCloggedCarbon = ModItems.CLOGGED_CARBON_FILTER;
+        try {
+            ModItems.FABRIC_FILTER_CORE = () -> Items.AIR;
+            ModItems.SAND_FILTER_CORE = () -> Items.AIR;
+            ModItems.CARBON_FILTER_CORE = () -> Items.AIR;
+            ModItems.CLOGGED_FABRIC_FILTER = () -> Items.AIR;
+            ModItems.CLOGGED_SAND_FILTER = () -> Items.AIR;
+            ModItems.CLOGGED_CARBON_FILTER = () -> Items.AIR;
+
+            assertFalse(AbstractFilterFrameBlockEntity.isFilterCore(ItemStack.EMPTY));
+            assertFalse(AbstractFilterFrameBlockEntity.isClogged(ItemStack.EMPTY));
+            assertEquals(FilterCoreType.EMPTY, AbstractFilterFrameBlockEntity.getCoreTypeFromStack(ItemStack.EMPTY));
+            assertEquals(0, FilterCoreItem.getMaxLifespan(ItemStack.EMPTY));
+            assertEquals(0, FilterCoreItem.getMaxPurity(ItemStack.EMPTY));
+            assertEquals("", FilterCoreItem.getFilterMaterialName(Items.AIR).getString());
+            assertEquals("", FilterCoreItem.getFilterMaterialName(null).getString());
+        } finally {
+            ModItems.FABRIC_FILTER_CORE = prevFabric;
+            ModItems.SAND_FILTER_CORE = prevSand;
+            ModItems.CARBON_FILTER_CORE = prevCarbon;
+            ModItems.CLOGGED_FABRIC_FILTER = prevCloggedFabric;
+            ModItems.CLOGGED_SAND_FILTER = prevCloggedSand;
+            ModItems.CLOGGED_CARBON_FILTER = prevCloggedCarbon;
+        }
+    }
 }

@@ -7,9 +7,11 @@ import dev.minhnh.yetanotherthirst.core.thirst.ThirstData;
 import dev.minhnh.yetanotherthirst.core.thirst.ThirstState;
 import dev.minhnh.yetanotherthirst.core.thirst.ThirstStorage;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -117,6 +119,10 @@ public class ThirstGameTests {
         int purity = WaterPurity.getBlockPurity(helper.getLevel(), helper.absolutePos(pos));
         if (purity != 3) {
             helper.fail("Expected cauldron purity 3, got " + purity);
+        }
+
+        if (CauldronInteraction.WATER.containsKey(Items.AIR)) {
+            helper.fail("CauldronInteraction.WATER must not contain Items.AIR");
         }
 
         helper.succeed();

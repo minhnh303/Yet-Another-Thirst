@@ -86,6 +86,9 @@ public final class EnvironmentzCompat {
     }
 
     public static int getThermometerIconX() {
+        if (!ThirstConfig.COMPAT_ENVIRONMENTZ) {
+            return 140;
+        }
         if (Environmentz.CONFIG_FIELD != null && Environmentz.THERMOMETER_ICON_X_FIELD != null) {
             try {
                 Object config = Environmentz.CONFIG_FIELD.get(null);
@@ -99,6 +102,9 @@ public final class EnvironmentzCompat {
     }
 
     public static int getThermometerIconY() {
+        if (!ThirstConfig.COMPAT_ENVIRONMENTZ) {
+            return 32;
+        }
         if (Environmentz.CONFIG_FIELD != null && Environmentz.THERMOMETER_ICON_Y_FIELD != null) {
             try {
                 Object config = Environmentz.CONFIG_FIELD.get(null);

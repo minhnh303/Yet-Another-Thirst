@@ -7,6 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -25,6 +26,7 @@ public abstract class AbstractFilterFrameBlockEntity extends BlockEntity {
     public abstract ItemStack removeFilterCore();
 
     public static boolean isFilterCore(ItemStack stack) {
+        if (stack.isEmpty()) return false;
         Item item = stack.getItem();
         return item == ModItems.FABRIC_FILTER_CORE.get()
                 || item == ModItems.SAND_FILTER_CORE.get()
@@ -35,6 +37,7 @@ public abstract class AbstractFilterFrameBlockEntity extends BlockEntity {
     }
 
     public static boolean isClogged(ItemStack stack) {
+        if (stack.isEmpty()) return false;
         Item item = stack.getItem();
         return item == ModItems.CLOGGED_FABRIC_FILTER.get()
                 || item == ModItems.CLOGGED_SAND_FILTER.get()
@@ -54,6 +57,7 @@ public abstract class AbstractFilterFrameBlockEntity extends BlockEntity {
     }
 
     protected double getLifespan(ItemStack stack) {
+        if (stack.isEmpty()) return 0;
         Item item = stack.getItem();
         CompoundTag tag = stack.getTag();
         if (item == ModItems.FABRIC_FILTER_CORE.get()) {
@@ -67,6 +71,7 @@ public abstract class AbstractFilterFrameBlockEntity extends BlockEntity {
     }
 
     protected int getMaxPurity(ItemStack stack) {
+        if (stack.isEmpty()) return 0;
         Item item = stack.getItem();
         if (item == ModItems.FABRIC_FILTER_CORE.get()) return ThirstConfig.FABRIC_FILTER_MAX_PURITY;
         if (item == ModItems.SAND_FILTER_CORE.get()) return ThirstConfig.SAND_FILTER_MAX_PURITY;
@@ -75,6 +80,7 @@ public abstract class AbstractFilterFrameBlockEntity extends BlockEntity {
     }
 
     protected Item getCloggedVariant(Item cleanItem) {
+        if (cleanItem == null || cleanItem == Items.AIR) return cleanItem;
         if (cleanItem == ModItems.FABRIC_FILTER_CORE.get()) return ModItems.CLOGGED_FABRIC_FILTER.get();
         if (cleanItem == ModItems.SAND_FILTER_CORE.get()) return ModItems.CLOGGED_SAND_FILTER.get();
         if (cleanItem == ModItems.CARBON_FILTER_CORE.get()) return ModItems.CLOGGED_CARBON_FILTER.get();
