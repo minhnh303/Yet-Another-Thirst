@@ -32,7 +32,7 @@ public final class SupernaturalCompat {
 
         if (entity instanceof Player player) {
             CompoundTag persistent = Services.PLATFORM.loadPersistentData(player, "PlayerPersisted");
-            return persistent.getBoolean("isVampire");
+            return persistent != null && persistent.getBoolean("isVampire");
         }
         return false;
     }

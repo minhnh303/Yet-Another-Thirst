@@ -26,6 +26,9 @@ public final class ThirstCompat {
     }
 
     public static boolean suspendsThirst(LivingEntity entity) {
+        if (entity == null) {
+            return false;
+        }
         if (isVampire(entity) || isSupernaturalVampire(entity)) {
             return true;
         }
@@ -48,11 +51,11 @@ public final class ThirstCompat {
     }
 
     public static boolean pausesDepletion(LivingEntity entity) {
-        return hasFoodPauseEffect(entity);
+        return entity != null && hasFoodPauseEffect(entity);
     }
 
     public static boolean hidesThirstHud(Player player) {
-        return isVampire(player) || isSupernaturalVampire(player) || usesExternalThirst(player);
+        return player != null && (isVampire(player) || isSupernaturalVampire(player) || usesExternalThirst(player));
     }
 
     public static boolean isVampire(LivingEntity entity) {
